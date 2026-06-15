@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BARMAJA.DZ | منصة التسجيل</title>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: #111827;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --text: #ffffff;
+            --text-muted: #9ca3af;
+            --success: #10b981;
+            --border: #1f2937;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 30px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            box-sizing: border-box;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            background-color: #1f2937;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .result-box {
+            display: none;
+            background-color: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .id-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--success);
+            letter-spacing: 2px;
+            margin-top: 10px;
+        }
+
+        .footer-link {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 13px;
+        }
+
+        .footer-link a {
+            color: var(--text-muted);
+            text-decoration: none;
+        }
+
+        .admin-section {
+            display: none;
+        }
+
+        .student-item {
+            background: #1f2937;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-right: 4px solid var(--primary);
+            font-size: 14px;
+            text-align: right;
+        }
+
+        .student-id {
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .back-btn {
+            background-color: #4b5563;
+            margin-top: 15px;
+        }
+
+        .scroll-area {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>BARMAJA.DZ</h1>
+        <div class="subtitle">نظام تسجيل وتوليد الأرقام التعريفية للطلاب</div>
+
+        <div id="registerView">
+            <div class="form-group">
+                <label>الاسم الشخصي</label>
+                <input type="text" id="firstName" placeholder="أدخل اسمك">
+            </div>
+            <div class="form-group">
+                <label>اللقب / اسم العائلة</label>
+                <input type="text" id="lastName" placeholder="أدخل لقبك">
+            </div>
+            <div class="form-group">
+                <label>اسم المستخدم على إنستغرام</label>
+                <input type="text" id="instagram" placeholder="مثال: youcef_16">
+            </div>
+            <button onclick="submitRegistration()">تأكيد التسجيل وتوليد الرقم</button>
+
+            <div class="result-box" id="resultBox">
+                <div>تم تسجيلك بنجاح! رقمك التعريفي هو:</div>
+                <div class="id-number" id="userIdDisplay">0000000000</div>
+            </div>
+
+            <div class="footer-link">
+                <a href="#" onclick="switchView('adminAuth')">الدخول المخصص للمسؤول 🔒</a>
+            </div>
+        </div>
+
+        <div id="adminAuthView" class="admin-section">
+            <h3 style="text-align: center;">تسجيل دخول المسؤول</h3>
+            <div class="form-group">
+                <label>أدخل الرمز السري</label>
+                <input type="password" id="adminCode" placeholder="••••••">
+            </div>
+            <button onclick="loadStudentsData()">عرض قائمة الطلاب</button>
+            <button class="back-btn" onclick="switchView('register')">العودة</button>
+        </div>
+
+        <div id="adminDashboardView" class="admin-section">
+            <h3 style="text-align: center;" id="studentCount">إجمالي المسجلين: 0</h3>
+            <div class="scroll-area" id="studentsList"></div>
+            <button class="back-btn" onclick="switchView('register')">خروج</button>
+        </div>
+    </div>
+
+    <script>
+        function switchView(viewName) {
+            document.getElementById('registerView').style.display = viewName === 'register' ? 'block' : 'none';
+            document.getElementById('adminAuthView').style.display = viewName === 'adminAuth' ? 'block' : 'none';
+            document.getElementById('adminDashboardView').style.display = viewName === 'adminDashboard' ? 'block' : 'none';
+        }
+
+        async function submitRegistration() {
+            const first_name = document.getElementById('firstName').value;
+            const last_name = document.getElementById('lastName').value;
+            const instagram = document.getElementById('instagram').value;
+
+            if (!first_name || !last_name || !instagram) {
+                alert('الرجاء ملء جميع الحقول!');
+                return;
+            }
+
+            try {
+                // تعديل الرابط البرمجي هنا ليتجه نحو register الصحيحة
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'register', first_name, last_name, instagram })
+                });
+
+                const data = await response.json();
+                if (data.status === 'success') {
+                    document.getElementById('userIdDisplay').innerText = data.user_id;
+                    document.getElementById('resultBox').style.display = 'block';
+                } else {
+                    alert('خطأ: ' + data.message);
+                }
+            } catch (error) {
+                alert('خطأ في الاتصال بالسيرفر.');
+            }
+        }
+
+        async function loadStudentsData() {
+            const code = document.getElementById('adminCode').value;
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'get_students', code })
+                });
+
+                const data = await response.json();
+                if (data.status === 'success') {
+                    const list = document.getElementById('studentsList');
+                    list.innerHTML = '';
+                    document.getElementById('studentCount').innerText = `إجمالي الطلاب: ${data.students.length}`;
+
+                    data.students.forEach(s => {
+                        const div = document.createElement('div');
+                        div.className = 'student-item';
+                        div.innerHTML = `
+                            <div>ID: <span class="student-id">${s.id}</span></div>
+                            <div>الاسم: <b>${s.name}</b></div>
+                            <div>إنستغرام: <b>${s.instagram}</b></div>
+                        `;
+                        list.appendChild(div);
+                    });
+                    switchView('adminDashboard');
+                } else {
+                    alert(data.message);
+                }
+            } catch (error) {
+                alert('خطأ في جلب البيانات.');
+            }
+        }
+    </script>
+</body>
+</html>
